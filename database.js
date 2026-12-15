@@ -2,22 +2,21 @@
 // Dimuat sebagai script biasa (bukan module) setelah supabase-js. Semua yang dipakai app.js
 // lewat satu objek: window.FSKDB.
 //
-// ISI DUA NILAI DI BAWAH dari Supabase Dashboard > Project Settings > API Keys:
-//   - Project URL
-//   - Publishable key (atau anon key lama). Kunci ini memang boleh ada di frontend.
-// JANGAN PERNAH menaruh service_role / secret key di file ini. Keamanan data dijaga RLS di skema SQL.
+// Nilai Supabase dibaca dari env.js (window.__ENV), yang dibuat oleh build.js dari environment variable
+// SUPABASE_URL dan SUPABASE_KEY. Pakai publishable/anon key, bukan service_role atau secret key.
+// Keamanan data dijaga Row Level Security di supabase/schema.sql, bukan oleh kerahasiaan key.
 
 (function () {
   "use strict";
 
-  const SUPABASE_URL = "https://GANTI-DENGAN-PROJECT-REF.supabase.co";
-  const SUPABASE_KEY = "GANTI-DENGAN-PUBLISHABLE-KEY";
+  const ENV = window.__ENV || {};
+  const SUPABASE_URL = String(ENV.SUPABASE_URL || "");
+  const SUPABASE_KEY = String(ENV.SUPABASE_KEY || "");
 
   let client = null;
 
   function configured() {
-    return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) &&
-      !SUPABASE_URL.includes("GANTI-DENGAN") && !SUPABASE_KEY.includes("GANTI-DENGAN");
+    return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) && SUPABASE_KEY.length > 0;
   }
 
   // Ubah error Supabase menjadi Error biasa dengan .code yang stabil untuk app.js.
@@ -40,7 +39,7 @@
       throw new Error("supabase-js belum dimuat. Periksa script di index.html.");
     }
     if (!configured()) {
-      throw new Error("SUPABASE_URL dan SUPABASE_KEY di database.js belum diisi.");
+      throw new Error("env.js belum ada atau SUPABASE_URL dan SUPABASE_KEY kosong. Jalankan node build.js.");
     }
     client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
