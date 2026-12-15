@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f3f0">
+  <meta name="color-scheme" content="light dark">
+  <script>try{var p=localStorage.getItem("fsk:theme")||"system";document.documentElement.dataset.theme=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){}</script>
+  <meta name="description" content="Pelacak dan pengingat puasa sunnah Senin dan Kamis">
+  <title>FastSenKam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Supabase: klien dari CDN, lalu lapisan data kita -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0"></script>
+  <script src="database.js"></script>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ===== MASUK ===== -->
+  <section id="view-auth" class="auth">
+    <div class="auth-box">
+      <div class="brand brand-lg"><svg class="ic"><use href="#i-moon"/></svg><span>FastSenKam</span></div>
+      <h1>Masuk</h1>
+      <p class="muted">Catat puasa Senin dan Kamis, pantau progres, dan terima pengingat.</p>
+
+      <div class="seg-tabs" role="tablist">
+        <button class="seg-tab is-on" data-auth="login" role="tab">Masuk</button>
+        <button class="seg-tab" data-auth="register" role="tab">Daftar</button>
+      </div>
+      <form id="auth-form" autocomplete="on">
+        <label class="field">Email
+          <input id="auth-email" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false">
+        </label>
+        <label id="auth-user-field" class="field hidden">Nama pengguna
+          <input id="auth-user" minlength="3" maxlength="30" autocomplete="nickname" autocapitalize="none" spellcheck="false">
+        </label>
+        <label class="field">Kata sandi
+          <input id="auth-pass" type="password" required minlength="6" autocomplete="current-password">
+        </label>
+        <p id="auth-error" class="error" role="alert"></p>
+        <button id="auth-submit" class="btn btn-primary btn-block" type="submit">Masuk</button>
+      </form>
+      <p class="hint">Jurnal dan pengaturanmu bersifat pribadi.</p>
+    </div>
+  </section>
+
+  <!-- ===== APLIKASI ===== -->
+  <div id="app" class="app hidden">
+
+    <aside class="sidebar">
+      <div class="brand"><svg class="ic"><use href="#i-moon"/></svg><span>FastSenKam</span></div>
+      <nav class="nav" aria-label="Menu utama">
+        <button class="nav-item" data-view="journal"><svg class="ic"><use href="#i-list"/></svg>Jurnal</button>
+        <button class="nav-item" data-view="calendar"><svg class="ic"><use href="#i-calendar"/></svg>Kalender</button>
+        <button class="nav-item" data-view="info"><svg class="ic"><use href="#i-book"/></svg>Info sunnah</button>
+        <button class="nav-item" data-view="settings"><svg class="ic"><use href="#i-user"/></svg>Akun</button>
+      </nav>
+      <div class="side-foot">
+        <div class="who"><svg class="ic"><use href="#i-user"/></svg><span id="who-name"></span></div>
+        <button id="btn-logout" class="icon-btn" aria-label="Keluar"><svg class="ic"><use href="#i-logout"/></svg></button>
+      </div>
+    </aside>
+
+    <header class="mobilebar">
+      <div class="brand"><svg class="ic"><use href="#i-moon"/></svg><span>FastSenKam</span></div>
+      <button id="btn-logout-m" class="icon-btn" aria-label="Keluar"><svg class="ic"><use href="#i-logout"/></svg></button>
+    </header>
+
+    <main class="main">
+
+      <!-- Jurnal -->
+      <section id="view-journal" class="view">
+        <header class="page-head">
+          <div>
+            <h1>Jurnal puasa</h1>
+            <p class="sub"><span id="j-date"></span><span class="dot-sep" aria-hidden="true"></span><span id="j-hijri"></span></p>
+          </div>
+          <button id="btn-notif" class="btn btn-small hidden"><svg class="ic"><use href="#i-bell"/></svg>Aktifkan notifikasi</button>
+        </header>
+
+        <p id="notif-note" class="inline-note hidden"></p>
+
+        <div id="unlogged-note" class="inline-note unlogged hidden" role="status">
+          <span id="unlogged-text"></span>
+          <button id="btn-unlogged" type="button" class="btn btn-small">Catat sekarang</button>
+        </div>
+
+        <div id="times-alert" class="alert hidden" role="status">
+          <span id="times-alert-text">Jadwal waktu hari ini tidak tersedia, jadi pengingat sahur, imsak, dan berbuka tidak dikirim.</span>
+          <button id="btn-alert-retry" type="button" class="btn btn-small">Coba muat ulang</button>
+        </div>
+
+        <div class="figures">
+          <div class="figure">
+            <span class="f-label">Progres</span>
+            <span class="f-value"><span id="f-done">0</span><span class="f-of"> / <span id="f-target">0</span></span></span>
+            <span class="bar" aria-hidden="true"><span id="f-bar" class="bar-fill"></span></span>
+            <span id="f-pct" class="f-cap"></span>
+          </div>
+          <div class="figure">
+            <span class="f-label">Berikutnya</span>
+            <span id="f-next" class="f-value f-text">-</span>
+            <span id="f-next-sub" class="f-cap"></span>
+          </div>
+          <div class="figure">
+            <span class="f-label">Batal</span>
+            <span id="f-broken" class="f-value">0</span>
+            <span class="f-cap">tidak menambah progres</span>
+          </div>
+          <div class="figure">
+            <span class="f-label">Uzur</span>
+            <span id="f-excused" class="f-value">0</span>
+            <span class="f-cap">rutinitas tetap terjaga</span>
+          </div>
+        </div>
+
+        <h2 class="group-label">Mendatang</h2>
+        <ul id="list-upcoming" class="rows"></ul>
+
+        <h2 class="group-label">Riwayat</h2>
+        <ul id="list-past" class="rows"></ul>
+      </section>
+
+      <!-- Kalender -->
+      <section id="view-calendar" class="view hidden">
+        <header class="page-head">
+          <div>
+            <h1 id="c-title"></h1>
+            <p id="c-hijri" class="sub"></p>
+          </div>
+          <div class="cal-nav">
+            <button id="c-prev" class="icon-btn" aria-label="Bulan sebelumnya"><svg class="ic"><use href="#i-left"/></svg></button>
+            <button id="c-today" class="btn btn-small">Ke hari ini</button>
+            <button id="c-next" class="icon-btn" aria-label="Bulan berikutnya"><svg class="ic"><use href="#i-chevron"/></svg></button>
+          </div>
+        </header>
+        <div class="panel cal-panel">
+          <div class="cal-week" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+          <div id="cal-grid" class="cal-grid"></div>
+        </div>
+        <p id="c-summary" class="hint"></p>
+        <ul class="legend" aria-label="Arti tanda">
+          <li><span class="mark mini s-done"><svg class="ic"><use href="#i-check"/></svg></span>Selesai</li>
+          <li><span class="mark mini s-broken"><svg class="ic"><use href="#i-x"/></svg></span>Batal</li>
+          <li><span class="mark mini s-excused"><svg class="ic"><use href="#i-minus"/></svg></span>Uzur</li>
+          <li><span class="mark mini s-todo"></span>Belum dicatat</li>
+          <li><span class="warn-dot" aria-hidden="true"></span>Perlu dicek: pada atau dekat hari yang diharamkan puasa</li>
+        </ul>
+      </section>
+
+      <!-- Info -->
+      <section id="view-info" class="view hidden">
+        <header class="page-head"><div><h1>Info sunnah</h1><p class="sub">Dasar, niat, waktu, dan hal yang perlu diketahui</p></div></header>
+        <p class="inline-note">Ringkasan dari artikel NU Online, mengikuti mazhab Syafi'i yang umum di Indonesia. Tiap bagian menyebut artikel dan kitab rujukannya. Belum ditinjau ulama atau lembaga, jadi baca artikel aslinya dan tanyakan ke ustaz pembimbingmu.</p>
+        <div id="info-body" class="prose"></div>
+      </section>
+
+      <!-- Pengaturan -->
+      <section id="view-settings" class="view hidden">
+        <header class="page-head"><div><h1 id="settings-title">Akun</h1><p id="settings-sub" class="sub">Profil, tampilan, dan pengaturan puasa</p></div></header>
+
+        <div id="account-top">
+          <section class="panel account-card">
+            <div id="acc-avatar" class="avatar" aria-hidden="true"></div>
+            <div class="acc-id"><h2 id="acc-name"></h2><p id="acc-email" class="muted"></p></div>
+            <button type="button" id="btn-logout-a" class="btn btn-small"><svg class="ic"><use href="#i-logout"/></svg>Keluar</button>
+            <dl class="acc-stats">
+              <div><dt>Selesai</dt><dd id="acc-done">0</dd></div>
+              <div><dt>Beruntun</dt><dd id="acc-streak">0</dd></div>
+              <div><dt>Target</dt><dd id="acc-target">0</dd></div>
+            </dl>
+          </section>
+          <section class="panel">
+            <h2>Tampilan</h2>
+            <div class="seg-tabs seg-3" role="radiogroup" aria-label="Tema">
+              <button type="button" class="seg-opt" role="radio" data-theme-pref="light">Terang</button>
+              <button type="button" class="seg-opt" role="radio" data-theme-pref="dark">Gelap</button>
+              <button type="button" class="seg-opt" role="radio" data-theme-pref="system">Otomatis</button>
+            </div>
+          </section>
+          <h2 class="group-label">Puasa</h2>
+        </div>
+        <form id="settings-form" class="panel form">
+
+          <div class="step" data-step="1">
+            <h2>Hari apa kamu mau puasa?</h2>
+            <div class="options" role="radiogroup" aria-label="Hari puasa">
+              <label class="option"><input type="radio" name="pattern" value="both" checked><span><b>Senin dan Kamis</b><small>Berulang tiap minggu</small></span></label>
+              <label class="option"><input type="radio" name="pattern" value="mon"><span><b>Hanya Senin</b><small>Berulang tiap minggu</small></span></label>
+              <label class="option"><input type="radio" name="pattern" value="thu"><span><b>Hanya Kamis</b><small>Berulang tiap minggu</small></span></label>
+              <label class="option"><input type="radio" name="pattern" value="custom"><span><b>Pilih tanggal sendiri</b><small>Centang tanggal Senin atau Kamis tertentu</small></span></label>
+            </div>
+
+            <div id="mode-custom" class="hidden">
+              <div class="quick">
+                <button type="button" class="btn btn-small" data-quick="1">Semua Senin</button>
+                <button type="button" class="btn btn-small" data-quick="4">Semua Kamis</button>
+                <button type="button" class="btn btn-small" data-quick="clear">Kosongkan</button>
+              </div>
+              <div id="date-picker" class="date-picker"></div>
+              <button type="button" id="btn-more-dates" class="btn btn-small">Tampilkan 4 minggu lagi</button>
+              <p id="custom-count" class="muted"></p>
+            </div>
+          </div>
+
+          <div class="step" data-step="2">
+            <h2>Berapa hari targetmu?</h2>
+            <p class="muted">Jumlah hari puasa yang ingin kamu selesaikan.</p>
+            <label class="field">Target (hari)
+              <input id="set-target" type="number" inputmode="numeric" min="1" max="500" value="12" required>
+            </label>
+            <p id="period-note" class="hint"></p>
+          </div>
+
+          <div class="step" data-step="3">
+            <h2>Di kota mana kamu berpuasa?</h2>
+            <p class="muted">Dipakai untuk jadwal Imsak, Subuh, dan Maghrib. Bisa diubah nanti.</p>
+            <div class="form-row two">
+              <label class="field">Kota
+                <input id="set-city" placeholder="Contoh: Cilacap" required maxlength="60" autocomplete="address-level2">
+              </label>
+              <label class="field">Negara
+                <input id="set-country" value="Indonesia" required maxlength="60" autocomplete="country-name">
+              </label>
+            </div>
+          </div>
+
+          <p id="settings-error" class="error" role="alert"></p>
+          <div class="form-actions">
+            <button type="button" id="btn-back" class="btn hidden">Kembali</button>
+            <button type="button" id="btn-next" class="btn btn-primary hidden">Lanjut</button>
+            <button type="submit" id="btn-save" class="btn btn-primary">Simpan</button>
+          </div>
+        </form>
+
+        <div id="settings-extra" class="extra">
+          <section class="panel">
+            <h2>Pengingat</h2>
+            <p class="muted">Pengingat muncul selama FastSenKam terbuka di peramban.</p>
+            <div class="check-list" id="prefs-list">
+              <label class="check"><input type="checkbox" data-pref="evening"> Malam sebelum hari puasa (mulai pukul 20.00)</label>
+              <label class="check"><input type="checkbox" data-pref="sahur"> Waktu sahur</label>
+              <label class="check"><input type="checkbox" data-pref="imsak"> Waktu imsak</label>
+              <label class="check"><input type="checkbox" data-pref="iftar"> Waktu berbuka</label>
+              <label class="check"><input type="checkbox" data-pref="target"> Saat target tercapai</label>
+            </div>
+            <label class="field">Pengingat sahur sebelum imsak
+              <select id="p-sahur-min">
+                <option value="15">15 menit</option>
+                <option value="30">30 menit</option>
+                <option value="45">45 menit</option>
+                <option value="60">60 menit</option>
+              </select>
+            </label>
+            <p class="hint">Pengingat sahur, imsak, dan berbuka hanya muncul bila jadwal waktu berhasil dimuat.</p>
+            <p id="prefs-status" class="hint" role="status"></p>
+          </section>
+
+          <section class="panel">
+            <h2>Data</h2>
+            <p class="muted">Unduh salinan jurnalmu sebagai cadangan, atau pulihkan dari file cadangan.</p>
+            <div class="data-actions">
+              <button type="button" id="btn-export-json" class="btn">Unduh cadangan (JSON)</button>
+              <button type="button" id="btn-export-csv" class="btn">Unduh jurnal (CSV)</button>
+              <button type="button" id="btn-import" class="btn">Pulihkan dari cadangan</button>
+              <input type="file" id="file-import" accept="application/json,.json" class="hidden">
+            </div>
+            <p id="data-status" class="hint" role="status"></p>
+            <h3 class="group-label">Hapus</h3>
+            <p class="muted">Menghapus akunmu beserta seluruh jurnal. Tidak bisa dibatalkan.</p>
+            <button type="button" id="btn-delete" class="btn btn-danger">Hapus akun dan data</button>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Rincian hari (panel di PC, lembar bawah di ponsel) -->
+    <aside id="detail" class="detail" aria-label="Rincian hari">
+      <div class="detail-head">
+        <div>
+          <h2 id="d-title"></h2>
+          <p id="d-hijri" class="muted"></p>
+        </div>
+        <button id="detail-close" class="icon-btn" aria-label="Tutup rincian"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+
+      <p id="d-warn" class="warn-box hidden" role="note"></p>
+
+      <h3 class="group-label">Status</h3>
+      <div id="d-status" class="status-grid" role="radiogroup" aria-label="Status puasa">
+        <button role="radio" aria-checked="false" data-status="done"><svg class="ic"><use href="#i-check"/></svg>Selesai</button>
+        <button role="radio" aria-checked="false" data-status="broken"><svg class="ic"><use href="#i-x"/></svg>Batal</button>
+        <button role="radio" aria-checked="false" data-status="excused"><svg class="ic"><use href="#i-minus"/></svg>Uzur</button>
+        <button role="radio" aria-checked="false" data-status="reset">Belum dicatat</button>
+      </div>
+      <p id="d-hint" class="hint"></p>
+
+      <h3 class="group-label">Catatan</h3>
+      <textarea id="d-note" class="textarea" rows="3" maxlength="500" aria-label="Catatan untuk hari ini" placeholder="Misalnya: sahur jam berapa, alasan batal"></textarea>
+      <p class="hint"><span id="d-note-count">0</span>/500. Tersimpan otomatis.</p>
+
+      <h3 class="group-label">Waktu di <span id="d-city"></span></h3>
+      <div id="times-state" class="times-state hidden" role="status"></div>
+      <dl id="times-list" class="times">
+        <div><dt>Imsak<span>sebelum Subuh</span></dt><dd id="t-imsak">--:--</dd></div>
+        <div><dt>Subuh<span>puasa dimulai</span></dt><dd id="t-subuh">--:--</dd></div>
+        <div><dt>Maghrib<span>waktu berbuka</span></dt><dd id="t-maghrib">--:--</dd></div>
+      </dl>
+      <p id="times-source" class="hint"></p>
+      <p class="hint">Jadwal ini hasil hitungan, bukan penetapan resmi. Cocokkan dengan jadwal Kemenag atau masjid setempat.</p>
+    </aside>
+
+    <nav class="tabbar" aria-label="Menu utama">
+      <button class="tab" data-view="journal"><svg class="ic"><use href="#i-list"/></svg><span>Jurnal</span></button>
+      <button class="tab" data-view="calendar"><svg class="ic"><use href="#i-calendar"/></svg><span>Kalender</span></button>
+      <button class="tab" data-view="info"><svg class="ic"><use href="#i-book"/></svg><span>Info</span></button>
+      <button class="tab" data-view="settings"><svg class="ic"><use href="#i-user"/></svg><span>Akun</span></button>
+    </nav>
+
+    <div id="scrim" class="scrim hidden"></div>
+  </div>
+
+  <div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h2 id="modal-title"></h2>
+      <p id="modal-text"></p>
+      <button id="modal-close" class="btn btn-primary btn-block">Alhamdulillah</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
